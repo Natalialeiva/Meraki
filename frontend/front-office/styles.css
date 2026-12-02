@@ -1030,7 +1030,7 @@ main {
 /* Marcadores HTML de AdvancedMarkerElement: sin imágenes externas. */
 .pinMeraki {display:grid;place-items:center;width:36px;height:36px;border-radius:50% 50% 50% 8px;background:var(--color-79509b);color:white;border:3px solid white;box-shadow:0 2px 6px var(--color-33234088);font:700 16px system-ui;cursor:pointer;box-sizing:border-box;}
 .pinMeraki.pinSeleccionado {background:var(--color-4e236e);outline:3px solid var(--color-c9a7e5);transform:scale(1.12);}
-.pinMeraki.pinClienta {background:var(--color-1976d2);border-radius:50%;width:28px;height:28px;cursor:default;}
+.pinMeraki.pinClienta {background:var(--color-80557a);border-radius:50%;width:28px;height:28px;cursor:default;}
 #extraMapa img {width:100%;max-width:180px;height:110px;object-fit:cover;border-radius:12px;}
 .seleccionMapa {overflow-wrap:anywhere;max-width:100%;box-sizing:border-box;}
 .negocioSeleccionado {outline:3px solid var(--color-b18ad2);outline-offset:2px;}
@@ -1079,7 +1079,7 @@ body {background:linear-gradient(150deg,var(--bg) 0%,var(--surface) 48%,var(--ro
 #catalogoSinMapa {margin-top:28px;}
 .pinMeraki {background:var(--color-6d2934);box-shadow:0 2px 6px var(--color-4d0e1355);}
 .pinMeraki.pinSeleccionado {background:var(--primary-action);outline-color:var(--rose-strong);}
-.pinMeraki.pinClienta {background:var(--color-1976d2);}
+.pinMeraki.pinClienta {background:var(--color-80557a);}
 @media(max-width:760px){#listaMapaCompacta {max-height:none;overflow:visible;}.negocioCompacto {padding:16px;}.fotoEmprendimiento img{height:180px;}}
 
 /* Fotografías panorámicas: ocupan todo el ancho útil de la tarjeta. */

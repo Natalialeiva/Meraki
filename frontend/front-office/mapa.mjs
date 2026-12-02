@@ -1,11 +1,11 @@
 import {validarCoordenadas} from './geografia.mjs';
-import {normalizarMarcadores,crearVistaIndicaciones} from './mapa-datos.mjs';
+import {normalizarMarcadores,crearVistaIndicaciones,iconoCategoria} from './mapa-datos.mjs';
 import {crearProveedorMapa} from './mapa-proveedores.mjs';
 
 // Contrato: preparar(datos, seleccionar), renderizar(contenido), limpiar().
 export function crearMapa({proveedor, mostrar, seleccionar, presentarSeleccion=()=>{}}) {
-    let abierto=false, version=0, negocios=[], firma='', seleccion=null;
-    const publicos=()=>normalizarMarcadores(negocios.filter(n=>n && typeof n==='object').map(n=>({id:n.id_emprendimiento,nombre:n.nombre,comuna:n.comuna,latitud:n.latitud,longitud:n.longitud})));
+    let abierto=false, version=0, negocios=[], firma='', seleccion=null,categoria='';
+    const publicos=()=>normalizarMarcadores(negocios.filter(n=>n && typeof n==='object').map(n=>({id:n.id_emprendimiento,nombre:n.nombre,comuna:n.comuna,latitud:n.latitud,longitud:n.longitud,iconoPin:iconoCategoria(categoria)})));
     const borrarSeleccion=()=>{seleccion=null;presentarSeleccion(null);};
     const errorMapa=()=>{
         version++;borrarSeleccion();proveedor.limpiar();
@@ -42,8 +42,10 @@ export function crearMapa({proveedor, mostrar, seleccionar, presentarSeleccion=(
     return {
         destacar:id=>proveedor.destacar?.(Number(id)),
         actualizar(datos, contexto={}) {
+            categoria=contexto.categoria||'';
             proveedor.ubicar?.(contexto.ubicacion||null);
             negocios=datos.slice();
+            if(contexto.cargando){version++;firma='';borrarSeleccion();proveedor.limpiar();if(abierto)mostrar({abierto,mensaje:'Actualizando emprendimientos del mapa…'});return;}
             const nueva=JSON.stringify([publicos(),contexto.ubicacion||null]);
             if (nueva===firma) return;
             firma=nueva;

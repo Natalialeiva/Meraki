@@ -82,12 +82,16 @@ function montarAdministracion(app,{pool,Store,limites={ip:30,cuenta:8},ahora=()=
  api.get('/auth/yo',(req,res)=>res.json({...req.administradora,csrf:req.session.adminCSRF}));
  api.get('/emprendimientos',asyncRuta(async(req,res)=>{
   const q=String(req.query.q||'').trim(),estado=String(req.query.estado||''),cuenta=String(req.query.cuenta||''),pagina=Number(req.query.pagina||1);
-  if(q.length>150||!['','sin_suscripcion','gratuito','activa','vencida','cancelada'].includes(estado)||!['','activa','inactiva'].includes(cuenta)||!Number.isSafeInteger(pagina)||pagina<1||pagina>100000)return res.status(400).json({mensaje:'Filtros no válidos'});
-  const r=await pool.query(`WITH negocios AS (${negociosSQL}) SELECT *,count(*) OVER()::int AS total FROM negocios
-   WHERE ($1='' OR position(lower($1) in lower(nombre||' '||responsable_nombre||' '||responsable_apellido))>0)
+  const activo=String(req.query.activo||''),acceso=String(req.query.acceso||'');
+  if(q.length>150||!['','sin_suscripcion','gratuito','activa','vencida','cancelada'].includes(estado)||!['','activa','inactiva'].includes(cuenta)||![activo,acceso].every(v=>['','si','no'].includes(v))||!Number.isSafeInteger(pagina)||pagina<1||pagina>100000)return res.status(400).json({mensaje:'Filtros no válidos'});
+  const where=`WHERE ($1='' OR position(lower($1) in lower(nombre||' '||responsable_nombre||' '||responsable_apellido))>0)
    AND ($2='' OR ($2='cancelada' AND estado_suscripcion='cancelada') OR ($2<>'cancelada' AND periodo=$2))
-   AND ($3='' OR estado_cuenta::text=$3) ORDER BY id_emprendimiento LIMIT 50 OFFSET $4`,[q,estado,cuenta,(pagina-1)*50]);
-  res.json({emprendimientos:r.rows.map(({total,...n})=>n),total:r.rows[0]?.total||0,pagina,por_pagina:50,zona_horaria:'America/Santiago'});
+   AND ($3='' OR estado_cuenta::text=$3)
+   AND ($4='' OR emprendimiento_activo=($4='si')) AND ($5='' OR acceso_vigente=($5='si'))`;
+  const params=[q,estado,cuenta,activo,acceso];
+  const total=(await pool.query(`WITH negocios AS (${negociosSQL}) SELECT count(*)::int n FROM negocios ${where}`,params)).rows[0].n;
+  const r=await pool.query(`WITH negocios AS (${negociosSQL}) SELECT * FROM negocios ${where} ORDER BY id_emprendimiento LIMIT 50 OFFSET $6`,[...params,(pagina-1)*50]);
+  res.json({emprendimientos:r.rows,total,pagina,por_pagina:50,zona_horaria:'America/Santiago'});
  }));
  api.get('/emprendimientos/:id',asyncRuta(async(req,res)=>{
   const id=Number(req.params.id),pagina=Number(req.query.pagina_cobros||1);

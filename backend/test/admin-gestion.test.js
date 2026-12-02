@@ -36,7 +36,7 @@ test('Gestión administrativa aislada: permisos, auditoría y cancelación sin p
   });
   await t.test('Anónima y emprendedora no acceden a ninguna ruta administrativa',async()=>{
    const bo=request.agent(app);await bo.post('/fixture/bo').expect(200);
-   for(const url of ['/indicadores','/emprendedoras','/emprendedoras/1','/historial']){await anon.get('/api/admin'+url).expect(401);await bo.get('/api/admin'+url).expect(401);}
+   for(const url of ['/emprendimientos','/emprendimientos/1','/resumen','/indicadores','/emprendedoras','/emprendedoras/1','/historial']){await anon.get('/api/admin'+url).expect(401);await bo.get('/api/admin'+url).expect(401);}
    await bo.post('/api/admin/suscripciones/1/cancelar').set('X-Meraki-Action','1').send({motivo:'No autorizada',clave:randomUUID()}).expect(401);
   });
   await t.test('Listado incluye cuentas sin emprendimiento y respeta filtros y límites',async()=>{
@@ -49,8 +49,20 @@ test('Gestión administrativa aislada: permisos, auditoría y cancelación sin p
    await a.get('/api/admin/emprendedoras?estado=inventado').expect(400);
    assert.doesNotMatch(JSON.stringify(d),/HASH-NO-PUBLICAR|TOKEN-SECRETO|USUARIO-SECRETO|tarjeta_cifrada|password_hash/);
   });
+  await t.test('Emprendimientos: filtros combinados, publicación, sin suscripción y paginación vacía',async()=>{
+   await pool.query('UPDATE emprendimiento SET estado=FALSE WHERE id_emprendimiento=2');
+   try{
+    assert.equal((await a.get('/api/admin/emprendimientos?activo=no&acceso=no&q=Estudio').expect(200)).body.total,1);
+    assert.equal((await a.get('/api/admin/emprendimientos?activo=si&acceso=si&estado=gratuito').expect(200)).body.total,1);
+    const vacia=(await a.get('/api/admin/emprendimientos?pagina=2').expect(200)).body;assert.equal(vacia.total,5);assert.equal(vacia.emprendimientos.length,0);
+    await a.get('/api/admin/emprendimientos?activo=otro').expect(400);await a.get('/api/admin/emprendimientos?acceso=otro').expect(400);
+    const sin=(await a.get('/api/admin/emprendimientos/5').expect(200)).body;assert.equal(sin.emprendimiento.id_emprendimiento,5);
+    const pago=(await a.get('/api/admin/emprendedoras/4').expect(200)).body;assert.equal(pago.cobros.length,1);assert(pago.cobros[0].fecha_creacion);assert(pago.cobros[0].id_pago_suscripcion);
+    assert(!/password_hash|tarjeta_cifrada|TOKEN-SECRETO|USUARIO-SECRETO/.test(JSON.stringify(pago)));
+   }finally{await pool.query('UPDATE emprendimiento SET estado=TRUE WHERE id_emprendimiento=2');}
+  });
   await t.test('Indicadores usan estados vigentes, último pago y solo suscripciones',async()=>{
-   const r=(await a.get('/api/admin/indicadores').expect(200)).body;assert.deepEqual(r,{emprendedoras:6,activas:2,gratuitas:1,canceladas:1,problemas_pago:1,pagos_aprobados:1});
+   const r=(await a.get('/api/admin/indicadores').expect(200)).body;assert.deepEqual(r,{emprendedoras:6,emprendimientos:5,emprendimientos_activos:5,emprendimientos_inactivos:0,activas:2,gratuitas:1,canceladas:1,problemas_pago:1,pagos_aprobados:1});
    const d=(await a.get('/api/admin/emprendedoras/4').expect(200)).body;assert.equal(d.cobros.length,1);assert.equal(d.cobros[0].estado,'aprobado');assert.equal(d.emprendimiento.monto_mensual,'9990.00');
    assert.doesNotMatch(JSON.stringify(d),/TOKEN-SECRETO|USUARIO-SECRETO|NO-PUBLICAR|tarjeta_cifrada|password_hash|codigo_autorizacion/);
    await a.get('/api/admin/emprendedoras/99999').expect(404);

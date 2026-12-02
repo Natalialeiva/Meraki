@@ -5,6 +5,7 @@ export function crearProveedorLeaflet({documento,contenedor,L}) {
     let mapa=null,version=0,teselas=null;
     const marcadores=new Map();
     let ubicacion=null,clienta=null;
+    let encuadre='';
     const superficie=documento.createElement('div');superficie.className='mapaLeaflet';
     superficie.setAttribute('aria-label','Mapa de emprendimientos con OpenStreetMap');
     const aviso=documento.createElement('p');aviso.className='ayuda';aviso.setAttribute('role','status');
@@ -86,7 +87,9 @@ export function crearProveedorLeaflet({documento,contenedor,L}) {
                 mapa=L.map(superficie,{scrollWheelZoom:false}).setView([-33.4379667,-70.6504],13);
             }
             for(const d of publicos){
-                const m=L.marker([d.latitud,d.longitud],{title:d.nombre,alt:'Seleccionar '+d.nombre,keyboard:true}).addTo(mapa);
+                const contenido=documento.createElement('span');contenido.className='pinMeraki';contenido.textContent=d.iconoPin||'✨';contenido.setAttribute('aria-hidden','true');
+                const icon=L.divIcon({html:contenido,className:'pinCategoriaLeaflet',iconSize:[44,44],iconAnchor:[22,40]});
+                const m=L.marker([d.latitud,d.longitud],{title:d.nombre,alt:'Seleccionar '+d.nombre,keyboard:true,icon}).addTo(mapa);
                 const vigente=()=>actual===version&&marcadores.get(d.id)?.marcador===m;
                 const activar=()=>{if(vigente())seleccionar(d.id);};
                 let pulsada=false,clickTeclado=false;
@@ -118,11 +121,15 @@ export function crearProveedorLeaflet({documento,contenedor,L}) {
             if(clienta){clienta.remove();clienta=null;}
             if(ubicacion&&L.circleMarker)clienta=L.circleMarker([ubicacion.latitud,ubicacion.longitud],{radius:10,color:'#fff',weight:3,fillColor:'#1976d2',fillOpacity:1}).addTo(mapa);
             mapa.invalidateSize();
+            const nuevoEncuadre=JSON.stringify([publicos.map(d=>[d.id,d.latitud,d.longitud]),ubicacion]);
             // Ajustar el encuadre antes de añadir la capa evita pedir dos vistas.
+            if(nuevoEncuadre!==encuadre){
             if(ubicacion)mapa.fitBounds([...publicos.map(d=>[d.latitud,d.longitud]),[ubicacion.latitud,ubicacion.longitud]],{padding:[32,32],maxZoom:16,animate:false});
             else if(publicos.length===1)mapa.setView([publicos[0].latitud,publicos[0].longitud],15,{animate:false});
             else if(publicos.length>1)mapa.fitBounds(publicos.map(d=>[d.latitud,d.longitud]),{padding:[32,32],maxZoom:16,animate:false});
             else mapa.setView([-33.4379667,-70.6504],13,{animate:false});
+            encuadre=nuevoEncuadre;
+            }
             crearCartografia(actual);
         }
     };

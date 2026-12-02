@@ -333,7 +333,7 @@ test('Identidad visual conserva los archivos oficiales byte por byte', () => {
 });
 test('Banner y logo usan rutas relativas, texto accesible y no duplican las frases visibles', () => {
     assert.match(html,/<img[^>]*src="assets\/logo-meraki-transparente\.png"[^>]*alt="Logo oficial de Meraki"/);
-    assert.match(html,/class="hero-imagen" role="img" aria-label="Escena de bienestar con orquídeas, velas y toallas"/);
+    assert.match(html,/class="hero-imagen" role="img" aria-label="Fotografía de belleza y bienestar"/);
     assert(!html.includes('hero-arte'));
     const visible=html.replace(/<[^>]*>/g,'');
     assert.equal(visible.split('Descubre emprendimientos de belleza y bienestar.').length-1,1);
@@ -589,8 +589,11 @@ test('Barra única busca por nombre o comuna y elimina resultados repetidos',asy
 test('Chips filtran por categoría real conservando la búsqueda y actualizan selección',async()=>{
  const p=iniciar({categorias:()=>[{id_categoria:4,nombre:'Manicure'},{id_categoria:7,nombre:'Pestañas'}]});await pausa();
  p.busqueda.value='Camila';const chips=p.elementos['#chipsCategorias'];assert.equal(chips.children.length,3);
+ const contextos=[];p.suscribirMapa((datos,contexto)=>contextos.push(contexto));
  await chips.children[1].onclick();assert.equal(chips.children[1].attributes['aria-pressed'],'true');
+ assert.equal(contextos.at(-1).categoria,'Manicure');
  const consultas=p.peticiones.filter(r=>r.url.startsWith('/api/emprendimientos?')&&r.url.includes('id_categoria=4'));
  assert.equal(consultas.length,2);assert.match(consultas[0].url,/nombre=Camila/);
  await p.elementos['#limpiarBusqueda'].onclick();assert.equal(p.busqueda.value,'');assert.equal(chips.children[0].attributes['aria-pressed'],'true');
+ assert.equal(contextos.at(-1).categoria,'');
 });

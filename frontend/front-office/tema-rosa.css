@@ -23,7 +23,30 @@ body{background:var(--bg);color:var(--tinta);}
 .negocioCompacto{background:white;border:1px solid var(--color-f7eeee);border-radius:24px;padding:22px;}
 .negocioCompacto h5{color:var(--primary-action);}
 .negocioSeleccionado{outline-color:var(--rose-strong);}
-.pinMeraki{background:var(--primary-action);}.pinMeraki.pinSeleccionado{background:var(--primary-action);outline-color:var(--color-f0adc0);}.pinMeraki.pinClienta{background:var(--color-1976d2);}
+.pinMeraki{background:var(--primary-action);}.pinMeraki.pinSeleccionado{background:var(--primary-action);outline-color:var(--color-f0adc0);}.pinMeraki.pinClienta{position:relative;background:var(--color-80557a);box-shadow:0 0 0 7px var(--color-65425b18),0 2px 6px var(--color-33234088);}
+.pinMeraki.pinClienta::after{content:'Tu ubicación';position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);padding:5px 9px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--color-80557a);font:600 12px/1.4 var(--font-body);white-space:nowrap;box-shadow:0 2px 6px var(--color-65425b18);pointer-events:none;}
+.pinMeraki:not(.pinClienta){font-size:18px;line-height:1;}
+.pinCategoriaLeaflet{display:grid;place-items:center;background:transparent;border:0;}
+.pinCategoriaLeaflet.pinLeafletSeleccionado .pinMeraki{background:var(--primary-action);outline:3px solid var(--rose-strong);transform:scale(1.12);}
+
+/* Reserva el espacio del mensaje más alto para evitar saltos del carrusel. */
+#heroDiapositivas{display:grid;}
+#heroDiapositivas>.hero-slide{grid-area:1 / 1;min-width:0;}
+#heroDiapositivas>.hero-slide[hidden]{display:block!important;visibility:hidden;pointer-events:none;}
+.hero-editorial:has([data-slide]:first-child:not([hidden])) .hero-imagen{background-image:url('assets/portada-afro-manicura.jpeg');background-position:center 30%;}
+.hero-editorial:has([data-slide]:nth-child(2):not([hidden])) .hero-imagen{background-image:url('assets/portada-manicura-cadenas.jpeg');background-position:center 65%;}
+.hero-editorial:has([data-slide]:nth-child(3):not([hidden])) .hero-imagen{background-image:url('assets/portada-arcilla-rosada.webp');background-position:center 30%;}
+.sobre-nosotras{margin-block:48px;padding:clamp(24px,4vw,48px);border:1px solid var(--line);border-radius:26px;background:var(--surface);scroll-margin-top:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(24px,4vw,48px);}
+.sobre-nosotras-texto{min-width:0;}
+.sobre-nosotras-foto{display:block;width:100%;max-width:100%;height:auto;object-fit:cover;object-position:center;border-radius:26px;}
+@media(max-width:900px){.sobre-nosotras{grid-template-columns:minmax(0,1fr);}}
+.sobre-nosotras h2{font-family:var(--font-heading);font-weight:400;color:var(--primary-action);font-size:clamp(1.7rem,2.8vw,2.4rem);line-height:1.18;text-wrap:balance;margin:0 0 24px;}
+.sobre-nosotras p{max-width:760px;line-height:1.75;}
+.sobre-nosotras-texto{text-align:left;font-family:var(--font-body);}
+.sobre-nosotras-texto>.etiqueta{margin:0 0 14px;}
+.sobre-nosotras-texto>p:not(.etiqueta){font-size:1rem;line-height:1.7;max-width:60ch;margin:0;}
+.sobre-nosotras-texto>p:not(.etiqueta)+p{margin-top:18px;}
+.sobre-nosotras .hero-enlace{max-width:100%;white-space:normal;margin-top:28px;}
 @media(max-width:760px){.hero-imagen{margin:0 18px 24px;min-height:280px;border-radius:120px 120px 18px 18px;}.portada .buscador{border-radius:22px;}}
 /* Contener el lienzo cartográfico dentro de su columna. */
 .mapaGoogle,.mapaLeaflet{overflow:hidden;position:relative;}

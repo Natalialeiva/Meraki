@@ -58,12 +58,15 @@ function montarGestionAdministrativa(api,{pool,asyncRuta,origen,cobrosSQL}){
  api.get('/emprendedoras/:id',asyncRuta(async(req,res)=>{
   const cuenta=id(req.params.id),p=pagina(req.query.pagina_cobros);
   const n=(await pool.query(cuentasSQL+' WHERE a.id_emprendedora=$1',[cuenta])).rows[0];if(!n)throw fallo(404,'Emprendedora no encontrada');
-  const pagos=(await pool.query(`SELECT id_pago_suscripcion,monto,estado,proceso,intento,codigo_respuesta,${fecha('periodo_inicio')} AS periodo_inicio,${fecha('periodo_fin')} AS periodo_fin,to_char(fecha_pago AT TIME ZONE current_setting('TimeZone') AT TIME ZONE 'America/Santiago','YYYY-MM-DD HH24:MI:SS') AS fecha_pago FROM pago_suscripcion WHERE id_suscripcion=$1 ORDER BY id_pago_suscripcion DESC LIMIT 50 OFFSET $2`,[n.id_suscripcion,(p-1)*50])).rows;
+  const pagos=(await pool.query(`SELECT id_pago_suscripcion,monto,estado,proceso,intento,codigo_respuesta,${fecha('periodo_inicio')} AS periodo_inicio,${fecha('periodo_fin')} AS periodo_fin,to_char(fecha_creacion AT TIME ZONE current_setting('TimeZone') AT TIME ZONE 'America/Santiago','YYYY-MM-DD HH24:MI:SS') AS fecha_creacion,to_char(fecha_pago AT TIME ZONE current_setting('TimeZone') AT TIME ZONE 'America/Santiago','YYYY-MM-DD HH24:MI:SS') AS fecha_pago FROM pago_suscripcion WHERE id_suscripcion=$1 ORDER BY id_pago_suscripcion DESC LIMIT 50 OFFSET $2`,[n.id_suscripcion,(p-1)*50])).rows;
   const total=(await pool.query('SELECT count(*)::int n FROM pago_suscripcion WHERE id_suscripcion=$1',[n.id_suscripcion])).rows[0].n;
   res.json({emprendimiento:n,plan:PLAN.version,cobros:pagos,total_cobros:total,pagina_cobros:p,inscripcion_oneclick:'no se consulta ni modifica desde este panel'});
  }));
  api.get('/indicadores',asyncRuta(async(req,res)=>{
   const n=(await pool.query(`SELECT (SELECT count(*)::int FROM emprendedora) emprendedoras,
+   (SELECT count(*)::int FROM emprendimiento) emprendimientos,
+   (SELECT count(*)::int FROM emprendimiento WHERE estado=TRUE) emprendimientos_activos,
+   (SELECT count(*)::int FROM emprendimiento WHERE estado=FALSE) emprendimientos_inactivos,
    count(*) FILTER(WHERE estado='activa' AND acceso_hasta>(CURRENT_TIMESTAMP AT TIME ZONE 'America/Santiago')::date)::int activas,
    count(*) FILTER(WHERE estado='prueba' AND fecha_fin_prueba>(CURRENT_TIMESTAMP AT TIME ZONE 'America/Santiago')::date AND acceso_hasta>(CURRENT_TIMESTAMP AT TIME ZONE 'America/Santiago')::date)::int gratuitas,
    count(*) FILTER(WHERE estado='cancelada')::int canceladas,

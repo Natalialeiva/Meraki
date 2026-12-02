@@ -81,6 +81,7 @@ export function crearProveedorGoogle({documento,contenedor,config,cargador,alErr
     let mapa=null, falloAnterior=false, revision=0;
     const marcadores=new Map();
     let ubicacion=null, clienta=null, seleccionado=null;
+    let encuadre='';
     const pin=(texto,azul=false)=>{const n=documento.createElement('span');n.className=azul?'pinMeraki pinClienta':'pinMeraki';n.textContent=texto;return n;};
     function destacar(id){seleccionado=id;for(const [clave,r] of marcadores){r.marcador.content.className='pinMeraki'+(clave===id?' pinSeleccionado':'');r.marcador.zIndex=clave===id?1000:1;}}
 
@@ -140,7 +141,7 @@ export function crearProveedorGoogle({documento,contenedor,config,cargador,alErr
                     const offset=grupo.length<=5?(grupo.findIndex(n=>n.id===d.id)-(grupo.length-1)/2)*42:0;
                     if(grupo.length>1){const b=documento.createElement('button');b.textContent=d.nombre+' · ubicación compartida';b.type='button';b.onclick=()=>{if(actual===revision){destacar(d.id);seleccionar(d.id);}};coincidencias.append?.(b);}
                     registro.marcador.content.style && (registro.marcador.content.style.translate=offset+'px 0');
-                    registro.marcador.content.textContent=grupo.length>1?String(grupo.findIndex(n=>n.id===d.id)+1):'●';
+                    registro.marcador.content.textContent=d.iconoPin||'✨';
                     registro.evento=registro.marcador.addListener('click',()=>{
                         if(actual===revision && marcadores.has(d.id)){destacar(d.id);seleccionar(d.id);}
                     });
@@ -150,8 +151,12 @@ export function crearProveedorGoogle({documento,contenedor,config,cargador,alErr
                     if(!clienta)clienta=new sdk.AdvancedMarkerElement({map:mapa,position,title:'Mi ubicación',content:pin('●',true),zIndex:2000});
                     else {clienta.position=position;clienta.map=mapa;}
                 } else if(clienta)clienta.map=null;
-                if(publicos.length===1 && !ubicacion) {mapa.setCenter({lat:publicos[0].latitud,lng:publicos[0].longitud});mapa.setZoom(14);}
-                else mapa.fitBounds(limites,32);
+                const nuevoEncuadre=JSON.stringify([publicos.map(d=>[d.id,d.latitud,d.longitud]),ubicacion]);
+                if(nuevoEncuadre!==encuadre){
+                    if(publicos.length===1 && !ubicacion) {mapa.setCenter({lat:publicos[0].latitud,lng:publicos[0].longitud});mapa.setZoom(14);}
+                    else mapa.fitBounds(limites,32);
+                    encuadre=nuevoEncuadre;
+                }
             } catch {falloAnterior=true;limpiar();throw Error('Mapa no disponible.');}
         }
     };

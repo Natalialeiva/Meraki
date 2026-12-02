@@ -4,7 +4,7 @@ function entorno(){
  const layers=[],marks=[];
  const node=()=>({attributes:{},setAttribute(k,v){this.attributes[k]=v;},replaceChildren(...x){this.children=x;}});
  const host=node(),mapa={setView(...x){this.vista=x;return this},fitBounds(x){this.bounds=x},invalidateSize(){}};
- const L={DomEvent:{on(n,k,f){n.eventos[k]=f;},off(n,k,f){if(n.eventos[k]===f)delete n.eventos[k];},stop(e){e.detenido=true;}},map:()=>mapa,
+ const L={divIcon:options=>options,DomEvent:{on(n,k,f){n.eventos[k]=f;},off(n,k,f){if(n.eventos[k]===f)delete n.eventos[k];},stop(e){e.detenido=true;}},map:()=>mapa,
  tileLayer:(url,options)=>{const layer={url,options,eventos:{},on(k,fn){this.eventos[k]=fn;return this},off(){this.eventos={}},remove(){this.eventos.remove?.();this.eliminado=true},addTo(){this.eventos.remove=()=>{this.desconectada=true;};layers.push(this);return this}};return layer},
  marker:(coords,options)=>{const icono={eventos:{}};const m={coords,options,eventos:{},getElement:()=>icono,addTo(){this.eventos.remove=()=>{this.desconectada=true;};marks.push(this);return this},on(k,fn){this.eventos[k]=fn;return this},off(){this.eventos={}},remove(){this.eventos.remove?.();this.eliminado=true}};return m}};
  return {host,L,mapa,layers,marks,documento:{createElement:node},aviso:()=>host.children[1],estado:()=>host.children[1].attributes['data-estado']};
@@ -59,4 +59,8 @@ test('Limpiar invalida eventos de teselas antes de reabrir',async()=>{const e=aw
 
 test('Limpiar respeta los hooks internos de Leaflet antes de retirar manejadores',async()=>{
  const e=await preparar();await e.render([{...negocio,id:2}]);assert.equal(e.layers[0].desconectada,true);assert.equal(e.marks[0].desconectada,true);assert.deepEqual(e.layers[0].eventos,{});e.p.limpiar();assert.equal(e.layers[1].desconectada,true);assert.equal(e.marks[1].desconectada,true);
+});
+
+for(const [categoria,icono]of [['Todas','✨'],['Uñas','💅'],['Pedicure','🦶'],['Pelo','💇‍♀️'],['Pestañas','👁️'],['Maquillaje','💄']])test('Pin Leaflet por categoría '+categoria+' conserva selección y encuadre',async()=>{
+ const {iconoCategoria}=await import('../../frontend/front-office/mapa-datos.mjs');const e=await preparar();const vista=e.mapa.vista;await e.render([{...negocio,iconoPin:iconoCategoria(categoria)}]);assert.equal(e.marks.at(-1).options.icon.html.textContent,icono);assert.equal(e.marks[0].eliminado,true);assert.equal(e.mapa.vista,vista);e.marks.at(-1).eventos.click();assert.deepEqual(e.selecciones,[negocio.id]);
 });

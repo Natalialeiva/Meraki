@@ -220,7 +220,8 @@ function actualizarCercania(posicion, calcular) {
 }
 let receptorMapa = null, vistaIndicaciones=null;
 function configurarIndicaciones(crearVista) {vistaIndicaciones=crearVista;dibujarCatalogo();}
-function suscribirMapa(receptor) { receptorMapa = receptor; receptor(resultadosCatalogo,{ubicacion:ubicacionCatalogo}); }
+function contextoMapa() {return {ubicacion:ubicacionCatalogo,categoria:$('#categoriaBusqueda').value?$('#categoriaBusqueda').selectedOptions[0]?.textContent||'':''};}
+function suscribirMapa(receptor) { receptorMapa = receptor; receptor(resultadosCatalogo,contextoMapa()); }
 // Presentación exclusiva de las tarjetas del catálogo; no modifica sus datos.
 function ubicacionTarjetaCatalogo(negocio) {
     const limpiar = valor => typeof valor === 'string' && !/^(null|undefined)$/i.test(valor.trim())
@@ -240,7 +241,7 @@ function dibujarCatalogo() {
     $('#resultados').replaceChildren();
     const filas = resultadosCatalogo.map((dato, indice) => ({dato, indice, distancia:ubicacionCatalogo && calcularDistancia ? calcularDistancia(ubicacionCatalogo.latitud, ubicacionCatalogo.longitud, dato.latitud, dato.longitud) : null}));
     if (ubicacionCatalogo && $('#ordenCercania').value === 'cercania') filas.sort((a,b) => (a.distancia ?? Infinity) - (b.distancia ?? Infinity) || a.indice - b.indice);
-    receptorMapa?.(filas.map(f=>({...f.dato,distancia:f.distancia})),{ubicacion:ubicacionCatalogo});
+    receptorMapa?.(filas.map(f=>({...f.dato,distancia:f.distancia})),contextoMapa());
         for (const {dato:d, distancia} of filas) {
             const a = document.createElement('article'), h = document.createElement('h3'), p = document.createElement('p'), b = document.createElement('button');
             a.className = 'negocio-card';a.dataset.idNegocio=String(d.id_emprendimiento);
@@ -368,7 +369,7 @@ $('#buscar').onsubmit = async evento => {
     ultimaBusqueda = filtros;
     mostrarFiltros(filtros);
     const version = ++versionBusqueda; versionSeleccion++; versionProfesional++; limpiarHoras();
-    $('#reserva').hidden = true; resultadosCatalogo = []; receptorMapa?.([]); $('#resultados').replaceChildren();
+    $('#reserva').hidden = true; resultadosCatalogo = []; receptorMapa?.([],{...contextoMapa(),cargando:true}); $('#resultados').replaceChildren();
     $('#resultados').setAttribute('aria-busy', 'true');
     $('#reintentarBusqueda').hidden = true;
     $('#estadoCatalogo').append(estado);

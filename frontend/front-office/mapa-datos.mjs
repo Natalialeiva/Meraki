@@ -1,5 +1,8 @@
 import {validarCoordenadas} from './geografia.mjs';
 
+const iconosCategoria=Object.freeze({'uñas':'💅',manicure:'💅',pedicure:'🦶',pelo:'💇‍♀️','peluquería':'💇‍♀️','pestañas':'👁️',maquillaje:'💄'});
+export const iconoCategoria=nombre=>iconosCategoria[String(nombre||'').trim().toLocaleLowerCase('es-CL')]||'✨';
+
 // Condición interna preparada para una fuente confiable futura. No se lee ni
 // se inventa un campo de confirmación en la API actual: los consumidores no
 // pasan true mientras esa fuente no exista. Una dirección libre no es alternativa.
@@ -45,7 +48,8 @@ export function normalizarMarcadores(datos) {
         if (!(typeof valor==='number' || (typeof valor==='string' && /^[1-9]\d*$/.test(valor)))) continue;
         const id=Number(valor), par=validarCoordenadas(dato.latitud,dato.longitud);
         if (!Number.isSafeInteger(id) || id<=0 || !par || unicos.has(id)) continue;
-        unicos.set(id,{id,nombre:typeof dato.nombre==='string'?dato.nombre:'',comuna:typeof dato.comuna==='string'?dato.comuna:'',...par});
+        const icono=Object.values(iconosCategoria).includes(dato.iconoPin)?{iconoPin:dato.iconoPin}:{};
+        unicos.set(id,{id,nombre:typeof dato.nombre==='string'?dato.nombre:'',comuna:typeof dato.comuna==='string'?dato.comuna:'',...par,...icono});
     }
     return [...unicos.values()].sort((a,b)=>a.id-b.id);
 }

@@ -87,3 +87,13 @@ test('Panel simulado selecciona detalle público y solo Ver servicios inicia el 
   assert(evitado);assert.equal(nodos['#panelMapa'].hidden,true);assert.equal(doc.activeElement,nodos['#verMapa']);
  } finally {if(anterior===undefined)delete globalThis.seleccionar;else globalThis.seleccionar=anterior;}
 });
+
+test('Categorías cambian el pin del mismo negocio; Todas restaura general y conserva ubicación',async()=>{
+ const p=await iniciar(),ubicacion={latitud:-33.5,longitud:-70.7};await p.control.actualizar([negocio],{ubicacion});await p.control.alternar();
+ for(const [categoria,icono]of [['Uñas','💅'],['Pestañas','👁️'],['Maquillaje','💄'],['Todas',undefined]]){await p.control.actualizar([negocio],{categoria,ubicacion});assert.equal(p.llamadas.at(-1).datos.length,1);assert.equal(p.llamadas.at(-1).datos[0].iconoPin,icono);assert.equal(p.llamadas.at(-1).datos[0].latitud,-33.4);}
+});
+test('Carga de filtro descarta pines antiguos sin preparar una vista vacía',async()=>{
+ const p=await iniciar();await p.control.actualizar([negocio]);await p.control.alternar();await p.control.actualizar([],{cargando:true,categoria:'Uñas'});assert.equal(p.llamadas.length,1);p.llamadas[0].elegir(1);p.control.verServicios();assert.equal(p.selecciones.length,0);await p.control.actualizar([negocio],{categoria:'Uñas'});assert.equal(p.llamadas.at(-1).datos[0].iconoPin,'💅');
+});
+
+test('Alias reales del catálogo conservan los iconos Uñas y Pelo',async()=>{const {iconoCategoria}=await import('../../frontend/front-office/mapa-datos.mjs');assert.equal(iconoCategoria('Manicure'),'💅');assert.equal(iconoCategoria('Peluquería'),'💇‍♀️');assert.equal(iconoCategoria('desconocida'),'✨');});
