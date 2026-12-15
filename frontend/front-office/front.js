@@ -160,6 +160,7 @@ async function seleccionar(dato) {
     opciones($('#servicio'), [], 'id_servicio', undefined, 'Selecciona un servicio');
     opciones($('#profesional'), [], 'id_trabajadora', undefined, 'Selecciona una profesional');
     $('#listaServicios').replaceChildren();
+    $('#estadoActualizarServicios').textContent = '';
     $('#avisoServicio').textContent = '';
     if (cambioNegocio) {
         $('#fecha').value = '';
@@ -177,7 +178,7 @@ async function seleccionar(dato) {
         $('#estadoReserva').append(estado);
         informar(primera ? 'Elige profesional, fecha y hora.' : datos.length ? noDisponible : 'No hay servicios publicados por el momento.');
         await profesionales();
-        if(version===versionSeleccion) $('#listaServicios').scrollIntoView?.({behavior:'smooth',block:'start'});
+        if(version===versionSeleccion) $('#encabezadoServicios').scrollIntoView?.({behavior:'smooth',block:'start'});
     } catch {
         if (version === versionSeleccion) informar('No se pudieron cargar los servicios de ' + dato.nombre + '. Vuelve a elegir el emprendimiento para reintentar.', 'error');
     }
@@ -188,7 +189,9 @@ async function actualizarServicios(){
     if(!negocio||enviando||creada||intentoBloqueado())return;
     if(actualizandoServicios)return actualizandoServicios;
     const version=versionSeleccion,id=negocio.id_emprendimiento;
-    const boton=$('#actualizarCatalogoServicios');boton.disabled=true;
+    const boton=$('#actualizarCatalogoServicios'), aviso=$('#estadoActualizarServicios');
+    boton.disabled=true;
+    aviso.textContent='Actualizando servicios…';
     actualizandoServicios=(async()=>{
         try{
             const datos=await api('/api/emprendimientos/'+id+'/servicios');
@@ -201,10 +204,14 @@ async function actualizarServicios(){
             const cambio=!vigente||!anterior||['precio','monto_abono','duracion_min','reservable'].some(k=>String(anterior[k])!==String(vigente[k]));
             tarjetasServicios();resumen();
             if(cambio)await profesionales();
-            informar('Servicios actualizados.'+(cambio?' Revisa la selección y vuelve a consultar disponibilidad.':''));
-        }catch(e){if(version===versionSeleccion&&!enviando&&!creada&&!intentoBloqueado())informar('No se pudieron actualizar los servicios. Intenta nuevamente.','error');}
+            if(version===versionSeleccion) aviso.textContent=cambio?'Servicios actualizados. Revisa la disponibilidad.':'Servicios actualizados.';
+        }catch(e){if(version===versionSeleccion&&!enviando&&!creada&&!intentoBloqueado())aviso.textContent='No se pudieron actualizar los servicios.';}
     })();
-    try{await actualizandoServicios;}finally{actualizandoServicios=null;boton.disabled=false;}
+    try{await actualizandoServicios;}finally{
+        actualizandoServicios=null;
+        boton.disabled=false;
+        if(aviso.textContent==='Actualizando servicios…') aviso.textContent='';
+    }
 }
 $('#actualizarCatalogoServicios').onclick=actualizarServicios;
 document.addEventListener?.('visibilitychange',()=>{if(document.visibilityState==='visible')void actualizarServicios();});

@@ -7,7 +7,7 @@ const correoValido=v=>typeof v==='string'&&v.length<=150&&/^[^\s@]+@[^\s@]+\.[^\
 const normalizarCorreo=v=>correoValido(v)?v.trim().toLowerCase():null;
 
 // No consulta proveedores ni tablas de abonos. Las fechas DATE no se desplazan.
-const negociosSQL=`SELECT e.id_emprendimiento,e.nombre,e.estado AS emprendimiento_activo,
+const negociosSQL=`SELECT e.id_emprendimiento,e.nombre,e.comuna,e.descripcion,e.direccion,e.estado AS emprendimiento_activo,
  a.id_emprendedora,a.nombre AS responsable_nombre,a.apellido AS responsable_apellido,a.correo AS responsable_correo,a.estado AS estado_cuenta,
  s.id_suscripcion,s.estado AS estado_suscripcion,
  to_char(s.fecha_inicio,'YYYY-MM-DD') AS fecha_inicio,to_char(s.fecha_fin_prueba,'YYYY-MM-DD') AS fecha_fin_prueba,
@@ -82,15 +82,16 @@ function montarAdministracion(app,{pool,Store,limites={ip:30,cuenta:8},ahora=()=
  api.get('/auth/yo',(req,res)=>res.json({...req.administradora,csrf:req.session.adminCSRF}));
  api.get('/emprendimientos',asyncRuta(async(req,res)=>{
   const q=String(req.query.q||'').trim(),estado=String(req.query.estado||''),cuenta=String(req.query.cuenta||''),pagina=Number(req.query.pagina||1);
-  const activo=String(req.query.activo||''),acceso=String(req.query.acceso||'');
-  if(q.length>150||!['','sin_suscripcion','gratuito','activa','vencida','cancelada'].includes(estado)||!['','activa','inactiva'].includes(cuenta)||![activo,acceso].every(v=>['','si','no'].includes(v))||!Number.isSafeInteger(pagina)||pagina<1||pagina>100000)return res.status(400).json({mensaje:'Filtros no válidos'});
+  const activo=String(req.query.activo||''),acceso=String(req.query.acceso||''),comuna=String(req.query.comuna||'').trim();
+  if(q.length>150||comuna.length>150||!['','sin_suscripcion','gratuito','activa','vencida','cancelada'].includes(estado)||!['','activa','inactiva'].includes(cuenta)||![activo,acceso].every(v=>['','si','no'].includes(v))||!Number.isSafeInteger(pagina)||pagina<1||pagina>100000)return res.status(400).json({mensaje:'Filtros no válidos'});
   const where=`WHERE ($1='' OR position(lower($1) in lower(nombre||' '||responsable_nombre||' '||responsable_apellido))>0)
    AND ($2='' OR ($2='cancelada' AND estado_suscripcion='cancelada') OR ($2<>'cancelada' AND periodo=$2))
    AND ($3='' OR estado_cuenta::text=$3)
-   AND ($4='' OR emprendimiento_activo=($4='si')) AND ($5='' OR acceso_vigente=($5='si'))`;
-  const params=[q,estado,cuenta,activo,acceso];
+   AND ($4='' OR emprendimiento_activo=($4='si')) AND ($5='' OR acceso_vigente=($5='si'))
+   AND ($6='' OR position(lower($6) in lower(COALESCE(comuna,'')))>0)`;
+  const params=[q,estado,cuenta,activo,acceso,comuna];
   const total=(await pool.query(`WITH negocios AS (${negociosSQL}) SELECT count(*)::int n FROM negocios ${where}`,params)).rows[0].n;
-  const r=await pool.query(`WITH negocios AS (${negociosSQL}) SELECT * FROM negocios ${where} ORDER BY id_emprendimiento LIMIT 50 OFFSET $6`,[...params,(pagina-1)*50]);
+  const r=await pool.query(`WITH negocios AS (${negociosSQL}) SELECT * FROM negocios ${where} ORDER BY id_emprendimiento LIMIT 50 OFFSET $7`,[...params,(pagina-1)*50]);
   res.json({emprendimientos:r.rows,total,pagina,por_pagina:50,zona_horaria:'America/Santiago'});
  }));
  api.get('/emprendimientos/:id',asyncRuta(async(req,res)=>{

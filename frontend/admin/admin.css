@@ -32,7 +32,7 @@ h1,h2{font-family:var(--font-heading);font-weight:400;color:var(--primary-action
 .admin-panel .menu-gestion a{font-size:14px;line-height:1.45;min-height:44px;white-space:normal;padding:12px;}
 .admin-panel .vista{margin:0;background:var(--bg);border:0;box-shadow:none;}
 .admin-panel .vista>p,.admin-panel #avisoCancelacion{max-width:85ch;}
-.admin-panel .vista [role=status],.admin-panel #criterio{font-size:14px;line-height:1.65;}
+.admin-panel .vista [role=status]{font-size:14px;line-height:1.65;}
 .admin-panel .filtros{gap:16px;align-items:end;margin:20px 0 24px;}
 .admin-panel .filtros label{flex:1 1 180px;max-width:none;font-size:14px;line-height:1.5;gap:8px;}
 .admin-panel input,.admin-panel select,.admin-panel textarea{font:400 16px/1.5 var(--font-body);padding:10px 12px;min-width:0;max-width:100%;}
@@ -56,7 +56,7 @@ h1,h2{font-family:var(--font-heading);font-weight:400;color:var(--primary-action
 .admin-panel summary{min-height:44px;padding:10px 0;line-height:1.6;cursor:pointer;overflow-wrap:anywhere;}
 .admin-panel #detalle{margin-top:24px;}
 .admin-panel #cobros{gap:20px;}
-.admin-panel #cobros h3,.admin-panel #accionesAdmin h3{margin:0 0 16px;}
+.admin-panel #cobros h3{margin:0 0 16px;}
 .admin-panel .tabla-admin{width:100%;min-width:0;overflow-x:auto;}
 .admin-panel table{width:100%;min-width:820px;border-collapse:collapse;font-size:14px;line-height:1.6;table-layout:fixed;}
 .admin-panel caption{text-align:left;margin:16px 0;color:var(--mute-readable);}
@@ -64,8 +64,6 @@ h1,h2{font-family:var(--font-heading);font-weight:400;color:var(--primary-action
 .admin-panel th{color:var(--primary-action);font-weight:600;}
 .admin-panel td button{max-width:100%;white-space:normal;}
 .admin-panel .acciones-admin{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px;}
-.admin-panel #accionesAdmin{display:grid;gap:20px;margin-top:24px;}
-.admin-panel #accionesAdmin article{padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--surface);}
 .admin-panel dialog{max-width:560px;width:calc(100% - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;border:1px solid var(--line);border-radius:28px;background:var(--surface);color:var(--ink);padding:26px;font-size:14px;}
 .admin-panel dialog::backdrop{background:var(--color-49345118);}
 .admin-panel dialog h2{margin-bottom:16px;}
@@ -88,6 +86,8 @@ h1,h2{font-family:var(--font-heading);font-weight:400;color:var(--primary-action
  .admin-panel .contexto{max-width:none;}
 }
 @media(max-width:620px){
+ .admin-panel .menu-gestion{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+ .admin-panel .menu-gestion a{white-space:normal;}
  .admin-panel dl{grid-template-columns:minmax(0,1fr);gap:4px;}
  .admin-panel dd{margin-bottom:12px;}
  .admin-panel .filtros label,.admin-panel .filtros button{flex-basis:100%;width:100%;}
@@ -113,3 +113,126 @@ body.admin-login{display:flex;min-height:100dvh;padding:clamp(16px,3vw,32px);}
 .admin-login #estado:empty{display:none;}
 .admin-login .ayuda{font-size:14px;margin:22px 0 0;line-height:1.65;}
 .admin-login .enlace-catalogo{margin-top:22px;}
+
+/* Suscripciones y pagos */
+.admin-panel [data-panel="suscripciones"]{max-width:1040px;padding:8px 0 24px;}
+.admin-panel h2.admin-suscripcion-identidad{margin:0 0 16px;}
+.admin-panel .admin-suscripcion-cuadricula{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+.admin-panel .admin-suscripcion-tarjeta{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,2vw,22px);box-shadow:0 8px 28px var(--color-b9476905);}
+.admin-panel .admin-suscripcion-tarjeta h3{margin:0 0 12px;font-family:var(--font-heading);color:var(--primary-action);font-weight:400;}
+.admin-panel .admin-suscripcion-tarjeta dl{grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:8px 12px;margin:0;line-height:1.45;}
+.admin-panel .admin-suscripcion-tarjeta dd{margin:0;font-weight:500;}
+.admin-panel .admin-suscripcion-plan{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line);}
+.admin-panel .admin-suscripcion-plan strong{color:var(--primary-action);font-size:1.05rem;}
+.admin-panel .admin-suscripcion-plan span{font-weight:600;font-variant-numeric:tabular-nums;}
+.admin-panel .admin-suscripcion-estado{display:inline-block;background:var(--rose);color:var(--ink);border-radius:12px;padding:2px 8px;font-size:.8125rem;font-weight:600;}
+.admin-panel .admin-suscripcion-estado--positivo{background:var(--sage);}
+.admin-panel #accionesSuscripcion,.admin-panel #historialSuscripcion{margin-top:14px;}
+.admin-panel #avisoCancelacion:empty{display:none;}
+.admin-panel #historialSuscripcion>p{margin:0 0 12px;}
+.admin-panel #historialSuscripcion #cobros{gap:12px;}
+.admin-panel #historialSuscripcion #cobros article h3{font-family:var(--font-body);font-size:1rem;font-weight:600;margin:0 0 10px;}
+.admin-panel #historialSuscripcion #cobros details{margin:6px 0 0;}
+.admin-panel .admin-suscripcion-pagos-vacio{margin:0;padding:12px 14px;border-radius:12px;background:var(--bg);color:var(--mute-readable);}
+@media(max-width:900px){
+ .admin-panel .admin-suscripcion-cuadricula{grid-template-columns:minmax(0,1fr);}
+}
+@media(max-width:480px){
+ .admin-panel .admin-suscripcion-tarjeta dl{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:8px;}
+}
+
+/* Fichas de emprendimientos del panel administrativo */
+.admin-panel #emprendimientos{align-items:start;gap:14px;}
+.admin-panel #emprendimientos article{background:var(--surface);padding:16px;}
+.admin-panel #emprendimientos h3{font-family:var(--font-heading);color:var(--primary-action);margin-bottom:10px;}
+.admin-panel #emprendimientos dl{grid-template-columns:minmax(0,7.5rem) minmax(0,1fr);gap:6px 10px;margin:0;line-height:1.45;}
+.admin-panel #emprendimientos dd{margin:0;}
+.admin-panel .admin-ficha-negocio{margin:4px 0 10px;}
+.admin-panel .admin-ficha-negocio summary{color:var(--primary-action);font-weight:600;}
+
+/* Resumen general y consulta comercial */
+.admin-panel [data-panel="resumen"]{max-width:1040px;padding:8px 0 24px;}
+@media(min-width:1101px){
+ }
+
+/* Resumen general */
+.admin-panel .introduccion--resumen{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;align-items:center;max-width:1040px;margin-bottom:12px;}
+.admin-panel .introduccion--resumen .eyebrow{display:none;}
+.admin-panel .introduccion--resumen h1{grid-column:1;grid-row:1;margin:0 0 4px;}
+.admin-panel .introduccion--resumen #descripcionResumen{grid-column:1;grid-row:2;}
+.admin-panel .introduccion--resumen #actualizarResumen{grid-column:2;grid-row:1 / span 2;}
+.admin-panel .admin-resumen-grupos{display:grid;gap:18px;}
+.admin-panel .admin-resumen-grupo h2{font-family:var(--font-heading);font-size:1.18rem;margin:0 0 8px;}
+.admin-panel .admin-resumen-tarjetas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.admin-panel .admin-resumen-grupo--suscripciones .admin-resumen-tarjetas{grid-template-columns:repeat(3,minmax(0,1fr));}
+.admin-panel .admin-resumen-tarjeta{display:flex;align-items:flex-start;gap:10px;min-width:0;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--surface);box-shadow:0 3px 12px var(--color-b9476905);}
+.admin-panel .admin-resumen-grupo--plataforma .admin-resumen-tarjeta{background:var(--rose);border-color:var(--line);}
+.admin-panel .admin-resumen-icono{box-sizing:content-box;flex:none;padding:6px;border-radius:9px;color:var(--primary-action);background:var(--rose);}
+.admin-panel .admin-resumen-grupo--plataforma .admin-resumen-icono{background:var(--surface);}
+.admin-panel .admin-resumen-tarjeta h3{font:600 .875rem/1.35 var(--font-body);margin:0 0 3px;color:var(--ink);}
+.admin-panel .admin-resumen-tarjeta strong{display:block;font:400 1.75rem/1.08 var(--font-heading);color:var(--primary-action);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+@media(max-width:620px){
+ .admin-panel .introduccion--resumen{grid-template-columns:minmax(0,1fr);gap:6px;}
+ .admin-panel .introduccion--resumen #actualizarResumen{grid-column:1;grid-row:3;justify-self:start;}
+ .admin-panel .admin-resumen-grupo--suscripciones .admin-resumen-tarjetas{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .admin-panel .admin-resumen-tarjeta{flex-direction:column;gap:6px;padding:10px;}
+}
+
+/* Consulta individual y cobros generales */
+.admin-panel .admin-consulta-cabecera{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 16px;}
+.admin-panel .admin-consulta-cabecera h2,.admin-panel #tituloImportesSuscripcion{margin:0;font-size:1.2rem;}
+.admin-panel #irEmprendedoras{justify-self:start;color:var(--surface);background:var(--primary-action);border-color:var(--primary-action);}
+.admin-panel #ayudaDetalle{grid-column:1 / -1;margin:0;color:var(--mute-readable);}
+.admin-panel #importesSuscripcion{margin-top:16px;}
+.admin-panel #importesSuscripcion>p{margin:6px 0 0;}
+.admin-panel #importesSuscripcion .filtros{max-width:390px;margin:12px 0;gap:8px 12px;padding:0;border:0;background:transparent;box-shadow:none;}
+.admin-panel #importesSuscripcion .filtros label{flex:1 1 165px;}
+.admin-panel #importesSuscripcion .filtros button{color:var(--primary-action);background:var(--surface);border:1px solid var(--line);}
+.admin-panel #importesSuscripcion .indicadores{margin:0;gap:10px;grid-auto-rows:1fr;}
+.admin-panel #importesSuscripcion .indicadores article{justify-content:start;gap:3px;padding:10px 14px;background:var(--bg);}
+.admin-panel #importesSuscripcion .indicadores h3{margin:0;color:var(--ink);font:600 .875rem/1.4 var(--font-body);}
+.admin-panel #importesSuscripcion .indicadores small{color:var(--mute-readable);}
+.admin-panel #importesSuscripcion .indicadores strong{margin-top:auto;white-space:normal;overflow-wrap:anywhere;}
+@media(max-width:620px){
+ .admin-panel .admin-consulta-cabecera{grid-template-columns:minmax(0,1fr);}
+ .admin-panel #irEmprendedoras{grid-row:3;}
+ .admin-panel #importesSuscripcion .filtros label{flex-basis:100%;}
+}
+
+/* Emprendedoras */
+.admin-panel .introduccion:has(#descripcionEmprendedoras:not([hidden])){margin-bottom:12px;}
+.admin-panel [data-panel="emprendedoras"]{max-width:1040px;padding:8px 0 24px;}
+.admin-panel #buscar{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.1fr) minmax(0,.65fr) auto;align-items:end;gap:12px;margin:0 0 16px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 3px 12px var(--color-b9476905);}
+.admin-panel #buscar label{gap:5px;}
+.admin-panel #buscar input,.admin-panel #buscar select,.admin-panel #buscar button{height:44px;}
+.admin-panel .admin-emprendedoras-resultados{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 3px 12px var(--color-b9476905);}
+.admin-panel .admin-emprendedoras-resultados-cabecera{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;padding:14px 16px;}
+.admin-panel .admin-emprendedoras-resultados-cabecera h2{margin:0;font-size:1.2rem;}
+.admin-panel .admin-emprendedoras-resultados-cabecera #cantidad{margin:0;color:var(--mute-readable);}
+.admin-panel .admin-emprendedoras-resultados table{min-width:0;}
+.admin-panel .admin-emprendedoras-resultados th{background:var(--bg);}
+.admin-panel .admin-emprendedoras-resultados th:nth-child(3){width:25%;}
+.admin-panel .admin-emprendedoras-resultados th:nth-child(4){width:12%;}
+.admin-panel .admin-emprendedoras-resultados th:nth-child(5){width:19%;}
+.admin-panel .admin-emprendedoras-resultados th,.admin-panel .admin-emprendedoras-resultados td{padding:10px 12px;vertical-align:middle;}
+.admin-panel #negocios td:first-child{font-weight:650;}
+.admin-panel #negocios td[colspan]{font-weight:400;color:var(--mute-readable);}
+.admin-panel #negocios tr:not(.admin-emprendedoras-sin-resultados):is(:hover,:focus-within){background:var(--bg);}
+.admin-panel .admin-emprendedoras-estado{display:inline-block;padding:2px 9px;border-radius:12px;background:var(--rose);color:var(--ink);font-size:.8125rem;font-weight:600;}
+.admin-panel .admin-emprendedoras-estado--activa{background:var(--sage);}
+.admin-panel #negocios button{padding:8px 12px;}
+.admin-panel #negocios button:hover{background:var(--rose);border-color:var(--rose-strong);}
+.admin-panel #paginasNegocios{margin:0;padding:12px 16px;}
+@media(max-width:800px){
+ .admin-panel #buscar{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .admin-panel .admin-emprendedoras-resultados .tabla-admin{padding:0 10px 10px;}
+ .admin-panel #negocios tr{display:grid;gap:6px;margin:0 0 8px;padding:10px 12px;}
+ .admin-panel #negocios tr:last-child{margin-bottom:0;}
+ .admin-panel #negocios td{display:grid;grid-template-columns:minmax(0,7rem) minmax(0,1fr);align-items:baseline;justify-items:start;gap:6px;padding:0;border:0;}
+ .admin-panel #negocios td::before{margin:0;font-size:.8125rem;}
+ .admin-panel #negocios td[colspan]{display:block;}
+ .admin-panel #negocios td[colspan]::before{content:none;}
+}
+@media(max-width:480px){
+ .admin-panel #buscar{grid-template-columns:minmax(0,1fr);}
+}

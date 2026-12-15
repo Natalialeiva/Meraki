@@ -212,6 +212,25 @@ test('Actualizar servicios renueva foto y precio sin borrar datos de la clienta'
     assert.match(textos(p.elementos['#listaServicios']),/25.000/);
     assert.equal(p.elementos['#listaServicios'].children[0].children.find(n=>n.className==='servicio-fotografia').children[0].tag,'img');
 });
+test('Actualizar servicios bloquea clics repetidos y anuncia la carga junto al catálogo',async()=>{
+    const espera=diferida();
+    let solicitudes=0;
+    const p=iniciar({servicios:()=>++solicitudes===1?[servicio(2)]:espera.promise});
+    await p.preparar();
+    const boton=p.elementos['#actualizarCatalogoServicios'];
+    const aviso=p.elementos['#estadoActualizarServicios'];
+    const primera=boton.onclick(), segunda=boton.onclick();
+    assert.equal(boton.disabled,true);
+    assert.equal(aviso.textContent,'Actualizando servicios…');
+    assert.equal(solicitudes,2);
+    espera.resolve([servicio(2)]);
+    await Promise.all([primera,segunda]);
+    assert.equal(boton.disabled,false);
+    assert.equal(aviso.textContent,'Servicios actualizados.');
+    assert.equal(p.elementos['#listaServicios'].children.length,1);
+    assert.equal(p.elementos['#hora'].value,'11:00:00');
+    assert(p.peticiones.every(peticion=>peticion.method==='GET'));
+});
 test('Actualizar catálogo retira servicios desactivados y conserva hora si nada cambió',async()=>{
     let datos=[servicio(2)];const p=iniciar({servicios:async()=>datos});await p.preparar();
     await p.elementos['#actualizarCatalogoServicios'].onclick();assert.equal(p.elementos['#hora'].value,'11:00:00');

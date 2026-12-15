@@ -525,6 +525,32 @@ main {
     background:transparent;
     box-shadow:none
 }
+.servicioPaso .servicio-encabezado {
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    align-items:center;
+    gap:.5rem 1rem;
+    scroll-margin-top:90px;
+}
+.servicioPaso .servicio-encabezado h3 {margin:0;}
+#actualizarCatalogoServicios {
+    min-height:44px;
+    max-width:100%;
+    padding:.4rem .85rem;
+    font-size:.85rem;
+}
+#estadoActualizarServicios {
+    min-height:1.5em;
+    margin:.3rem 0 .55rem;
+    font-size:.8125rem;
+    line-height:1.5;
+    color:var(--mute-readable);
+}
+@media(max-width:480px){
+    .servicioPaso .servicio-encabezado {justify-content:flex-start;}
+    #estadoActualizarServicios {min-height:3em;}
+}
 #listaServicios {
     display:grid;
     grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));
